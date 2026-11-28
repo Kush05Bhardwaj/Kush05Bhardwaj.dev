@@ -1,6 +1,7 @@
 "use client"
 
 import SectionHeader from "@/components/section-header"
+import AsciiPortrait from "@/components/ascii-portrait"
 import { Send, Terminal } from "lucide-react"
 import { useState, useEffect, useRef } from "react"
 import { Input } from "@/components/ui/input"
@@ -116,19 +117,15 @@ export default function About() {
       <div className="grid grid-cols-1 lg:grid-cols-5 gap-8">
         {/* Bio column */}
         <div className="lg:col-span-2">
-          <div className="about-copy pr-0 lg:pr-6 h-full">
-            <h3 className="text-base font-semibold mb-3 text-foreground">Who am I?</h3>
-            <p className="text-muted-foreground mb-3 leading-relaxed text-sm sm:text-base">
-              I&apos;m a B.Tech Computer Science & Engineering student focused on AI/ML, software engineering, and understanding how intelligent systems work under the hood.
-            </p>
-            <p className="text-muted-foreground mb-4 leading-relaxed text-sm sm:text-base">
-              I build practical applications across AI, developer tooling, web systems, and security, while exploring machine learning, deep learning, LLMs, Linux, and systems engineering.
-            </p>
-            <div className="mt-5 pt-5 border-t border-border/40">
-              <p className="font-mono text-[.65rem] tracking-[.14em] text-muted-foreground mb-2">INTERESTS</p>
-              <p className="text-sm text-muted-foreground leading-relaxed">
-                AI / ML · LLMs · AI Assistants · Systems · Linux · Open Source
+          <div className="about-copy pr-0 lg:pr-6 h-full flex flex-col justify-between">
+            <div>
+              <h3 className="text-base font-semibold mb-3 text-foreground">Who am I?</h3>
+              <p className="text-muted-foreground mb-4 leading-relaxed text-sm sm:text-base">
+                I&apos;m a B.Tech Computer Science & Engineering student focused on AI/ML, software engineering, and understanding how intelligent systems work under the hood.
               </p>
+            </div>
+            <div className="mt-2 pt-3 border-t border-border/40 flex items-center justify-start">
+              <AsciiPortrait src="/KB.jpg" />
             </div>
           </div>
         </div>
