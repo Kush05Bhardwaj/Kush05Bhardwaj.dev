@@ -14,10 +14,12 @@ import Footer from "@/components/footer"
 import BackToTop from "@/components/back-to-top"
 import InteractionLayer from "@/components/interaction-layer"
 import AsciiBlackHole from "@/components/ascii-black-hole"
+import AsciiField from "@/components/ascii-field"
 
 export default function Home() {
   return (
     <main className="min-h-screen relative overflow-hidden bg-[#020204]">
+      <AsciiField />
       <AsciiBlackHole />
       <InteractionLayer />
       <div className="relative z-10">

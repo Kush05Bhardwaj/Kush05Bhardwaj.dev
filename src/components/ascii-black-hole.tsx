@@ -98,37 +98,27 @@ export default function AsciiBlackHole({ className = "", opacity = 1.0 }: AsciiB
     let stars: Star[] = []
     let hitCells: HitCell[] = []
 
-    const initStars = (starCount = 110) => {
+    const initStars = (starCount = 35) => {
       stars = []
-      const starGlyphs = ["*", "+", ".", ":", "#", "'"]
+      const starGlyphs = ["*", "+", ".", ":", "#"]
       for (let i = 0; i < starCount; i++) {
         const x = Math.random()
         const y = Math.random()
+        // Keep stars sparse/absent right around the black hole on the right side
+        const dx = (x * canvas.width - centerPixelX) * 0.8
+        const dy = y * canvas.height - centerPixelY
+        if (Math.hypot(dx, dy) < viewRadiusPx * 1.35) continue
+
         const glyph = starGlyphs[Math.floor(Math.random() * starGlyphs.length)]
         const isWarm = Math.random() > 0.65
         stars.push({
           x,
           y,
           char: glyph,
-          brightness: 0.18 + Math.random() * 0.5,
+          brightness: 0.14 + Math.random() * 0.35,
           twinkleSpeed: 0.8 + Math.random() * 2.0,
           twinklePhase: Math.random() * Math.PI * 2,
           color: isWarm ? "#f0dfd1" : "#dce8f2",
-        })
-      }
-
-      const clusterChars = ["@", "e", "#", "+", "*", "'"]
-      for (let i = 0; i < 10; i++) {
-        const cx = 0.70 + i * 0.008 + (Math.random() - 0.5) * 0.03
-        const cy = 0.72 + Math.sin(i * 0.5) * 0.03 + i * 0.008
-        stars.push({
-          x: Math.min(0.95, Math.max(0.55, cx)),
-          y: Math.min(0.95, Math.max(0.60, cy)),
-          char: clusterChars[i % clusterChars.length],
-          brightness: 0.28 + Math.random() * 0.35,
-          twinkleSpeed: 1.0 + Math.random() * 1.4,
-          twinklePhase: Math.random() * Math.PI * 2,
-          color: "#e6dcd1",
         })
       }
     }
@@ -293,8 +283,8 @@ export default function AsciiBlackHole({ className = "", opacity = 1.0 }: AsciiB
       cols = Math.ceil(canvas.width / charWidth)
       rows = Math.ceil(canvas.height / charHeight)
 
-      initStars(Math.floor((cols * rows) / 160))
       precomputeRaytrace()
+      initStars(35)
     }
 
     resize()
