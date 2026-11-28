@@ -1,6 +1,5 @@
 "use client"
 
-import Image from "next/image"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { Download, Github, Linkedin } from "lucide-react"
@@ -20,7 +19,6 @@ export default function Hero() {
   const [isDeleting, setIsDeleting] = useState(false)
   const [loopNum, setLoopNum] = useState(0)
   const { ref: leftRef, isVisible: leftVisible } = useScrollReveal()
-  const { ref: rightRef, isVisible: rightVisible } = useScrollReveal()
   const roles = ["AI/ML Engineer", "Software Engineer", "Systems Builder", "AI Experimenter"]
 
   useEffect(() => {
@@ -35,19 +33,6 @@ export default function Hero() {
     return () => clearTimeout(timer)
   }, [displayText, isDeleting, loopNum])
 
-  const handlePortraitMove = (event: React.MouseEvent<HTMLDivElement>) => {
-    if (
-      window.matchMedia("(hover: hover) and (pointer: fine)").matches &&
-      !window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    ) {
-      const rect = event.currentTarget.getBoundingClientRect()
-      const x = ((event.clientX - rect.left) / rect.width - .5) * 6
-      const y = ((event.clientY - rect.top) / rect.height - .5) * 6
-      event.currentTarget.style.setProperty("--portrait-x", `${x}px`)
-      event.currentTarget.style.setProperty("--portrait-y", `${y}px`)
-    }
-  }
-
   return (
     <section id="home">
       {/* Technical metadata strip */}
@@ -55,8 +40,8 @@ export default function Hero() {
         AI/ML · LLMs · SOFTWARE ENGINEERING · SYSTEMS · INDIA
       </p>
 
-      {/* Hero body: name/content left, portrait right */}
-      <div className="grid grid-cols-1 md:grid-cols-[55fr_45fr] items-center gap-10 md:gap-8">
+      {/* Hero body: name/content left, open space right for ASCII black hole */}
+      <div className="grid grid-cols-1 md:grid-cols-[52fr_48fr] items-center gap-10 md:gap-8">
         <div ref={leftRef} className={`min-w-0 reveal-left ${leftVisible ? "is-revealed" : ""}`}>
           <h1 className="text-4xl font-semibold leading-[1.08] text-foreground sm:text-5xl lg:text-6xl">
             Kushagra<br/><span className="text-gradient">Bhardwaj</span>
@@ -95,50 +80,6 @@ export default function Hero() {
               <Github className="h-4 w-4"/>
             </a>
           </div>
-        </div>
-
-        {/* Portrait — right column, anchored to right edge */}
-        <div className="flex justify-center md:justify-end">
-        <div
-          ref={rightRef}
-          onMouseMove={handlePortraitMove}
-          onMouseLeave={e => {
-            e.currentTarget.style.setProperty("--portrait-x", "0px")
-            e.currentTarget.style.setProperty("--portrait-y", "0px")
-          }}
-          className={`portrait-wrap relative reveal-right ${rightVisible ? "is-revealed" : ""}`}
-        >
-          {/* Ambient glow layer behind */}
-          <div className="absolute -inset-6 rounded-full bg-cyan-500/8 blur-3xl pointer-events-none" />
-          <div className="absolute -inset-3 rounded-2xl bg-cyan-400/5 blur-2xl pointer-events-none" />
-
-          {/* Portrait frame */}
-          <div className="portrait-frame relative overflow-hidden rounded-2xl border border-cyan-300/15 shadow-2xl"
-            style={{ width: "clamp(185px, 24vw, 260px)", height: "clamp(224px, 30vw, 318px)" }}
-          >
-            {/* Dark base so white bg blends away */}
-            <div className="absolute inset-0 bg-[#08090f] z-0" />
-            {/* The photo — mix-blend-mode darkens the white BG into the dark base */}
-            <div className="absolute inset-0 z-10" style={{ mixBlendMode: "luminosity", opacity: 0.92 }}>
-              <Image
-                src="/KB.jpg"
-                alt="Kushagra Bhardwaj"
-                fill
-                priority
-                className="object-cover object-top"
-                style={{ filter: "contrast(1.05) brightness(0.92)" }}
-              />
-            </div>
-            {/* Overlay: fade bottom into dark + subtle cyan tint at top */}
-            <div className="absolute inset-0 z-20 pointer-events-none"
-              style={{
-                background: "linear-gradient(180deg, rgb(0 229 255 / .04) 0%, transparent 35%, transparent 55%, rgb(8 9 15 / .55) 100%)",
-              }}
-            />
-            {/* Subtle inner border glow */}
-            <div className="absolute inset-0 z-30 rounded-2xl ring-1 ring-inset ring-cyan-400/10 pointer-events-none" />
-          </div>
-        </div>
         </div>
       </div>
 

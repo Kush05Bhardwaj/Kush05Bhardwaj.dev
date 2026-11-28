@@ -13,10 +13,12 @@ import About from "@/components/about"
 import Footer from "@/components/footer"
 import BackToTop from "@/components/back-to-top"
 import InteractionLayer from "@/components/interaction-layer"
+import AsciiBlackHole from "@/components/ascii-black-hole"
 
 export default function Home() {
   return (
-    <main className="min-h-screen relative overflow-hidden">
+    <main className="min-h-screen relative overflow-hidden bg-[#020204]">
+      <AsciiBlackHole />
       <InteractionLayer />
       <div className="relative z-10">
         <Navbar />

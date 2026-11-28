@@ -4,11 +4,11 @@
   "description": "Full-stack portfolio application built with Next.js - unified frontend and backend",
   "private": true,
   "scripts": {
-    "dev": "cd frontend && npm run dev",
-    "build": "cd frontend && npm run build",
-    "start": "cd frontend && npm start",
-    "install": "cd frontend && npm install",
-    "test": "cd frontend && npm run lint",
+    "dev": "cd src && npm run dev",
+    "build": "cd src && npm run build",
+    "start": "cd src && npm start",
+    "install": "cd src && npm install",
+    "test": "cd src && npm run lint",
     "test:api": "pwsh -File test-api.ps1"
   },
   "keywords": [
