@@ -143,7 +143,7 @@ export default function AsciiPortrait({
       portraitCache.width = canvas.width
       portraitCache.height = canvas.height
 
-      fontSize = w < 360 ? 3.8 : 4.3
+      fontSize = w < 360 ? 3.3 : 3.8
       floatFontSize = w < 360 ? 8 : 9.5
       ctx.font = `${fontSize * dpr}px "JetBrains Mono", "Courier New", monospace`
       const measured = ctx.measureText("M").width
@@ -151,9 +151,9 @@ export default function AsciiPortrait({
       charH = fontSize * 1.12 * dpr
 
       const imgAspect = img.naturalWidth / img.naturalHeight
-      const targetH = canvas.height * 0.96
+      const targetH = canvas.height * 0.98
       const targetW = targetH * imgAspect
-      const finalW = Math.min(canvas.width * 0.92, targetW)
+      const finalW = Math.min(canvas.width * 0.96, targetW)
       const finalH = finalW / imgAspect
 
       gridCols = Math.max(40, Math.floor(finalW / charW))
@@ -171,26 +171,44 @@ export default function AsciiPortrait({
       octx.drawImage(img, 0, 0, gridCols, gridRows)
       const { data } = octx.getImageData(0, 0, gridCols, gridRows)
 
+      // Precompute grayscale luminance array so we can strip studio edge-fringe cleanly
+      const lums = new Float32Array(gridCols * gridRows)
+      for (let i = 0; i < gridCols * gridRows; i++) {
+        const idx = i * 4
+        lums[i] = 0.299 * data[idx] + 0.587 * data[idx + 1] + 0.114 * data[idx + 2]
+      }
+
       charData = new Array(gridCols * gridRows)
       for (let r = 0; r < gridRows; r++) {
-        const bottomFade = r > gridRows * 0.85 ? 1 - (r - gridRows * 0.85) / (gridRows * 0.15) : 1
+        const bottomFade = r > gridRows * 0.92 ? 1 - (r - gridRows * 0.92) / (gridRows * 0.08) : 1
 
         for (let c = 0; c < gridCols; c++) {
           const i = r * gridCols + c
-          const idx = i * 4
-          const lum = 0.299 * data[idx] + 0.587 * data[idx + 1] + 0.114 * data[idx + 2]
+          const lum = lums[i]
 
-          if (lum > 236) {
+          // Knock out white studio background + soft anti-aliased outer halo
+          const nearWhiteBg =
+            (c > 0 && lums[i - 1] > 238) ||
+            (c < gridCols - 1 && lums[i + 1] > 238) ||
+            (r > 0 && lums[i - gridCols] > 238)
+
+          if (lum > 224 || (nearWhiteBg && lum > 115)) {
             charData[i] = { ch: " ", val: 0 }
             continue
           }
 
-          const norm = Math.max(0, Math.min(1, lum / 225))
-          const curved = Math.pow(norm, 1.05) * Math.max(0, bottomFade)
-          const finalVal = Math.max(0.06 * Math.max(0, bottomFade), curved)
+          // Balanced gamma curve so skin tones have rich shading instead of blowing out,
+          // while keeping dark shirt & both shoulders clearly visible (min floor ~0.15)
+          const norm = Math.max(0, Math.min(1, lum / 235))
+          const curved = Math.pow(norm, 1.38)
+          const finalVal = Math.max(0.15, curved) * Math.max(0, bottomFade)
 
-          const rampIdx = Math.min(RAMP.length - 1, Math.max(0, Math.floor(finalVal * RAMP.length)))
-          charData[i] = { ch: RAMP[rampIdx], val: finalVal }
+          if (finalVal < 0.09) {
+            charData[i] = { ch: " ", val: 0 }
+          } else {
+            const rampIdx = Math.min(RAMP.length - 1, Math.max(1, Math.floor(finalVal * RAMP.length)))
+            charData[i] = { ch: RAMP[rampIdx], val: finalVal }
+          }
         }
       }
 

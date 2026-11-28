@@ -125,7 +125,7 @@ export default function About() {
               </p>
             </div>
             <div className="mt-2 pt-3 border-t border-border/40 flex items-center justify-start">
-              <AsciiPortrait src="/KB.jpg" />
+              <AsciiPortrait src="/KB.jpg?v=2" />
             </div>
           </div>
         </div>
