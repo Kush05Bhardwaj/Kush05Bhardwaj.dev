@@ -46,18 +46,18 @@ export default function Hero() {
           <h1 className="text-4xl font-semibold leading-[1.08] text-foreground sm:text-5xl lg:text-6xl">
             Kushagra<br/><span className="text-gradient">Bhardwaj</span>
           </h1>
-          <div className="mt-5 min-h-7 font-mono text-sm text-cyan-300 sm:text-base">
+          <div className="mt-5 min-h-7 font-mono text-sm text-[#ffd382] sm:text-base">
             {displayText}<span className="animate-cursor">_</span>
           </div>
           <p className="mt-4 max-w-xl text-base leading-7 text-muted-foreground">
             I build intelligent systems, experiment with AI, and occasionally make the computer do things it wasn&apos;t supposed to.
           </p>
           <div className="mt-5 inline-flex items-center gap-2 rounded-full border border-border bg-card/70 px-3 py-1.5 text-xs text-muted-foreground">
-            <span className="h-2 w-2 rounded-full bg-emerald-400"/>
+            <span className="h-2 w-2 rounded-full bg-amber-400"/>
             Open to AI/ML · Backend · Full-Stack opportunities
           </div>
           <div className="mt-7 flex flex-wrap gap-3">
-            <Button asChild size="lg" className="bg-cyan-400 text-[#050507] hover:bg-cyan-300">
+            <Button asChild size="lg" className="bg-[#f5b864] text-[#050507] hover:bg-[#ffd382]">
               <Link href="#contact">Let&apos;s work together</Link>
             </Button>
             <Button asChild size="lg" variant="outline" className="border-border bg-card/50 text-foreground hover:bg-secondary">
@@ -68,13 +68,13 @@ export default function Hero() {
           </div>
           <div className="mt-6 flex gap-2">
             <a
-              className="rounded-md border border-border bg-card/70 p-2.5 text-muted-foreground transition-colors hover:border-cyan-400/50 hover:text-cyan-300"
+              className="rounded-md border border-border bg-card/70 p-2.5 text-muted-foreground transition-colors hover:border-[#ffd382]/50 hover:text-[#ffd382]"
               href="https://www.linkedin.com/in/kush2012bhardwaj/" target="_blank" rel="noreferrer" aria-label="LinkedIn"
             >
               <Linkedin className="h-4 w-4"/>
             </a>
             <a
-              className="rounded-md border border-border bg-card/70 p-2.5 text-muted-foreground transition-colors hover:border-cyan-400/50 hover:text-cyan-300"
+              className="rounded-md border border-border bg-card/70 p-2.5 text-muted-foreground transition-colors hover:border-[#ffd382]/50 hover:text-[#ffd382]"
               href="https://github.com/Kush05Bhardwaj" target="_blank" rel="noreferrer" aria-label="GitHub"
             >
               <Github className="h-4 w-4"/>
