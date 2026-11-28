@@ -100,7 +100,7 @@ export default function WorkExperience() {
                 aria-hidden="true"
                 className="w-5 h-5 rounded-sm object-contain opacity-70 group-hover:opacity-100 transition-opacity duration-200"
               />
-              <h3 className="font-medium text-foreground group-hover:text-cyan-300 transition-colors duration-200">
+              <h3 className="font-medium text-foreground group-hover:text-[#ffd382] transition-colors duration-200">
                 {exp.position}
               </h3>
               <span className="text-border">·</span>

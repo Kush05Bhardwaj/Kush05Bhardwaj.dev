@@ -73,7 +73,7 @@ export default function Testimonials() {
                   onClick={() => setCurrentIndex(i)}
                   aria-label={`Go to testimonial ${i + 1}`}
                   className={`w-2 h-2 rounded-full transition-all duration-300 ${
-                    i === currentIndex ? "bg-cyan-400 scale-125" : "bg-border hover:bg-muted-foreground"
+                    i === currentIndex ? "bg-[#f5b864] scale-125" : "bg-border hover:bg-muted-foreground"
                   }`}
                 />
               ))}

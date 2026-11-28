@@ -7,6 +7,8 @@ interface AsciiBlackHoleProps {
   opacity?: number
 }
 
+// Muted, cinematic Interstellar color palette matching the reference image:
+// Silver-white core -> warm cream -> dusty peach/copper -> terracotta -> faint rust
 const COLOR_TIERS = [
   "#3d1710", // Tier 0: Faintest outer rust dots
   "#63271c", // Tier 1: Dark dusty ember
@@ -68,7 +70,7 @@ export default function AsciiBlackHole({ className = "", opacity = 1.0 }: AsciiB
     const ctx = canvas.getContext("2d", { alpha: true })
     if (!ctx) return
 
-    // Downscaled offscreen canvas for fast hardware-accelerated optical bloom
+    // Offscreen canvas for GPU-accelerated Tier 5-7 bloom (replaces expensive per-glyph shadowBlur)
     const glowCanvas = document.createElement("canvas")
     const glowCtx = glowCanvas.getContext("2d", { alpha: true })
 
@@ -78,6 +80,7 @@ export default function AsciiBlackHole({ className = "", opacity = 1.0 }: AsciiB
     let height = 0
     let dpr = 1
 
+    // Mouse tracking for smooth GPU 3D parallax
     let mouseX = 0
     let mouseY = 0
     let targetMouseX = 0
@@ -95,23 +98,42 @@ export default function AsciiBlackHole({ className = "", opacity = 1.0 }: AsciiB
     let stars: Star[] = []
     let hitCells: HitCell[] = []
 
-    const initStars = (starCount = 90) => {
+    const initStars = (starCount = 110) => {
       stars = []
       const starGlyphs = ["*", "+", ".", ":", "#", "'"]
       for (let i = 0; i < starCount; i++) {
+        const x = Math.random()
+        const y = Math.random()
+        const glyph = starGlyphs[Math.floor(Math.random() * starGlyphs.length)]
+        const isWarm = Math.random() > 0.65
         stars.push({
-          x: Math.random(),
-          y: Math.random(),
-          char: starGlyphs[Math.floor(Math.random() * starGlyphs.length)],
-          brightness: 0.18 + Math.random() * 0.48,
+          x,
+          y,
+          char: glyph,
+          brightness: 0.18 + Math.random() * 0.5,
           twinkleSpeed: 0.8 + Math.random() * 2.0,
           twinklePhase: Math.random() * Math.PI * 2,
-          color: Math.random() > 0.65 ? "#f0dfd1" : "#dce8f2",
+          color: isWarm ? "#f0dfd1" : "#dce8f2",
+        })
+      }
+
+      const clusterChars = ["@", "e", "#", "+", "*", "'"]
+      for (let i = 0; i < 10; i++) {
+        const cx = 0.70 + i * 0.008 + (Math.random() - 0.5) * 0.03
+        const cy = 0.72 + Math.sin(i * 0.5) * 0.03 + i * 0.008
+        stars.push({
+          x: Math.min(0.95, Math.max(0.55, cx)),
+          y: Math.min(0.95, Math.max(0.60, cy)),
+          char: clusterChars[i % clusterChars.length],
+          brightness: 0.28 + Math.random() * 0.35,
+          twinkleSpeed: 1.0 + Math.random() * 1.4,
+          twinklePhase: Math.random() * Math.PI * 2,
+          color: "#e6dcd1",
         })
       }
     }
 
-    // Precompute 3D Schwarzschild null-geodesic ray hits once on resize
+    // Precompute 3D Schwarzschild geodesic ray-hits once on resize (exact 6141f98 math)
     const precomputeRaytrace = () => {
       hitCells = []
 
@@ -251,7 +273,6 @@ export default function AsciiBlackHole({ className = "", opacity = 1.0 }: AsciiB
     const resize = () => {
       width = window.innerWidth
       height = window.innerHeight
-      // Cap DPR at 1.5 for crisp text + high FPS
       dpr = Math.min(window.devicePixelRatio || 1, 1.5)
 
       fontSize = width < 640 ? 7 : width < 1024 ? 8 : 9
@@ -261,9 +282,8 @@ export default function AsciiBlackHole({ className = "", opacity = 1.0 }: AsciiB
       canvas.style.width = `${width}px`
       canvas.style.height = `${height}px`
 
-      // 1/4 resolution glow buffer for zero-cost optical bloom
-      glowCanvas.width = Math.max(1, Math.floor(canvas.width * 0.25))
-      glowCanvas.height = Math.max(1, Math.floor(canvas.height * 0.25))
+      glowCanvas.width = Math.max(1, Math.floor(canvas.width * 0.5))
+      glowCanvas.height = Math.max(1, Math.floor(canvas.height * 0.5))
 
       ctx.font = `${fontSize * dpr}px "JetBrains Mono", "Courier New", monospace`
       const measured = ctx.measureText("M").width
@@ -273,7 +293,7 @@ export default function AsciiBlackHole({ className = "", opacity = 1.0 }: AsciiB
       cols = Math.ceil(canvas.width / charWidth)
       rows = Math.ceil(canvas.height / charHeight)
 
-      initStars(Math.floor((cols * rows) / 180))
+      initStars(Math.floor((cols * rows) / 160))
       precomputeRaytrace()
     }
 
@@ -286,7 +306,7 @@ export default function AsciiBlackHole({ className = "", opacity = 1.0 }: AsciiB
     }
     window.addEventListener("mousemove", onMouseMove, { passive: true })
 
-    // Pause animation when scrolled out of hero view
+    // Pause completely when scrolled past hero so the rest of the site has 0 overhead
     const observer = new IntersectionObserver(
       ([entry]) => {
         isInView = entry.isIntersecting
@@ -299,29 +319,22 @@ export default function AsciiBlackHole({ className = "", opacity = 1.0 }: AsciiB
     observer.observe(container)
 
     const startTime = performance.now()
-    let lastDrawTime = 0
     const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    // ~30fps is plenty for swirling ASCII plasma and cuts CPU usage in half
-    const frameInterval = prefersReducedMotion ? 120 : 33
 
     const render = (now: number) => {
       if (!isInView) {
         animationFrameId = 0
         return
       }
-
       animationFrameId = requestAnimationFrame(render)
-
-      if (now - lastDrawTime < frameInterval) return
-      lastDrawTime = now
 
       const elapsed = (now - startTime) * 0.001
       const time = prefersReducedMotion ? elapsed * 0.12 : elapsed * 0.75
 
-      // GPU-accelerated parallax via CSS transform (zero re-raytracing)
-      mouseX += (targetMouseX - mouseX) * 0.08
-      mouseY += (targetMouseY - mouseY) * 0.08
-      canvas.style.transform = `translate3d(${(mouseX * 12).toFixed(1)}px, ${(mouseY * 10).toFixed(1)}px, 0)`
+      // GPU-accelerated parallax & 3D tilt (zero re-raytracing)
+      mouseX += (targetMouseX - mouseX) * 0.07
+      mouseY += (targetMouseY - mouseY) * 0.07
+      canvas.style.transform = `perspective(1200px) translate3d(${(mouseX * 14).toFixed(1)}px, ${(mouseY * 12).toFixed(1)}px, 0) rotateY(${(mouseX * 2.2).toFixed(2)}deg) rotateX(${(-mouseY * 1.8).toFixed(2)}deg)`
 
       ctx.clearRect(0, 0, canvas.width, canvas.height)
       ctx.font = `${fontSize * dpr}px "JetBrains Mono", "Courier New", monospace`
@@ -332,35 +345,15 @@ export default function AsciiBlackHole({ className = "", opacity = 1.0 }: AsciiB
         const star = stars[i]
         const twinkle = Math.sin(star.twinklePhase + elapsed * star.twinkleSpeed) * 0.35 + 0.65
         const starAlpha = star.brightness * twinkle
-        if (starAlpha > 0.18) {
+        if (starAlpha > 0.15) {
           ctx.fillStyle = star.color
-          ctx.globalAlpha = starAlpha * 0.6
+          ctx.globalAlpha = starAlpha * 0.65
           ctx.fillText(star.char, star.x * canvas.width, star.y * canvas.height)
         }
       }
       ctx.globalAlpha = 1.0
 
-      // 2. Soft ambient ring glow behind the accretion disk
-      const glowRadius = viewRadiusPx * 1.35
-      const ringGlow = ctx.createRadialGradient(
-        centerPixelX - viewRadiusPx * 0.08,
-        centerPixelY,
-        viewRadiusPx * 0.24,
-        centerPixelX - viewRadiusPx * 0.08,
-        centerPixelY,
-        glowRadius
-      )
-      ringGlow.addColorStop(0.0, "rgba(0, 0, 0, 0)")
-      ringGlow.addColorStop(0.28, "rgba(255, 130, 50, 0.09)")
-      ringGlow.addColorStop(0.50, "rgba(220, 90, 35, 0.06)")
-      ringGlow.addColorStop(0.78, "rgba(140, 45, 18, 0.02)")
-      ringGlow.addColorStop(1.0, "rgba(0, 0, 0, 0)")
-      ctx.fillStyle = ringGlow
-      ctx.beginPath()
-      ctx.arc(centerPixelX - viewRadiusPx * 0.08, centerPixelY, glowRadius, 0, Math.PI * 2)
-      ctx.fill()
-
-      // 3. Evaluate dynamic swirl ONLY on precomputed active hitCells (~2,500 cells)
+      // 2. Evaluate dynamic swirl ONLY on precomputed active hitCells
       const buckets: Array<Array<{ char: string; px: number; py: number }>> = Array.from(
         { length: COLOR_TIERS.length },
         () => []
@@ -423,27 +416,51 @@ export default function AsciiBlackHole({ className = "", opacity = 1.0 }: AsciiB
         }
       }
 
-      // 4. Fast optical bloom via 1/4-scale offscreen canvas (replaces expensive per-glyph shadowBlur)
+      // 3. Soft ambient accretion bloom behind the ASCII characters (keeps central shadow dark)
+      const glowRadius = viewRadiusPx * 1.35
+      const ringGlow = ctx.createRadialGradient(
+        centerPixelX - viewRadiusPx * 0.08,
+        centerPixelY,
+        viewRadiusPx * 0.24,
+        centerPixelX - viewRadiusPx * 0.08,
+        centerPixelY,
+        glowRadius
+      )
+      ringGlow.addColorStop(0.0, "rgba(0, 0, 0, 0)")
+      ringGlow.addColorStop(0.28, "rgba(255, 130, 50, 0.09)")
+      ringGlow.addColorStop(0.50, "rgba(220, 90, 35, 0.06)")
+      ringGlow.addColorStop(0.78, "rgba(140, 45, 18, 0.02)")
+      ringGlow.addColorStop(1.0, "rgba(0, 0, 0, 0)")
+      ctx.fillStyle = ringGlow
+      ctx.beginPath()
+      ctx.arc(centerPixelX - viewRadiusPx * 0.08, centerPixelY, glowRadius, 0, Math.PI * 2)
+      ctx.fill()
+
+      // 4. GPU-accelerated 2-pass bloom on brightest tiers (5-7) -> identical glow at 60 FPS
       if (glowCtx) {
         glowCtx.clearRect(0, 0, glowCanvas.width, glowCanvas.height)
-        for (let t = 4; t <= 7; t++) {
+        glowCtx.font = `${fontSize * dpr * 0.5}px "JetBrains Mono", "Courier New", monospace`
+        glowCtx.textBaseline = "top"
+        for (let t = 5; t <= 7; t++) {
           const bucket = buckets[t]
           if (bucket.length === 0) continue
           glowCtx.fillStyle = COLOR_TIERS[t]
-          const rSize = (t >= 6 ? 3.2 : 2.2) * dpr
           for (let i = 0; i < bucket.length; i++) {
-            glowCtx.fillRect(bucket[i].px * 0.25, bucket[i].py * 0.25, rSize, rSize)
+            glowCtx.fillText(bucket[i].char, bucket[i].px * 0.5, bucket[i].py * 0.5)
           }
         }
         ctx.save()
         ctx.globalCompositeOperation = "screen"
-        ctx.globalAlpha = 0.55
-        ctx.filter = `blur(${Math.round(7 * dpr)}px)`
+        ctx.globalAlpha = 0.85
+        ctx.filter = `blur(${Math.round(9 * dpr)}px)`
+        ctx.drawImage(glowCanvas, 0, 0, canvas.width, canvas.height)
+        ctx.globalAlpha = 0.6
+        ctx.filter = `blur(${Math.round(3 * dpr)}px)`
         ctx.drawImage(glowCanvas, 0, 0, canvas.width, canvas.height)
         ctx.restore()
       }
 
-      // 5. Draw crisp ASCII characters (zero shadowBlur overhead)
+      // 5. Draw crisp ASCII characters (zero CPU shadowBlur overhead)
       for (let t = 0; t < COLOR_TIERS.length; t++) {
         const bucket = buckets[t]
         if (bucket.length === 0) continue

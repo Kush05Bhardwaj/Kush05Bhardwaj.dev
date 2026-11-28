@@ -21,7 +21,7 @@ const AvatarWithRings = React.forwardRef<
       <>
         <div className={cn(
           "absolute rounded-full border-2 animate-pulse-slow",
-          ringColors[0] || "border-cyan-500/50",
+          ringColors[0] || "border-[#f5b864]/50",
           "h-[calc(100%-0.5rem)] w-[calc(100%-0.5rem)]"
         )} />
         <div 

@@ -74,7 +74,7 @@ export default function TechStack() {
                 key={tech.name}
                 className="tech-node group cursor-pointer flex flex-col items-center"
               >
-                <div className="relative flex items-center justify-center rounded-full border border-border bg-card/70 group-hover:border-cyan-400/60 transition-all duration-300 group-hover:-translate-y-0.5 group-hover:scale-105 w-14 h-14">
+                <div className="relative flex items-center justify-center rounded-full border border-border bg-card/70 group-hover:border-[#ffd382]/60 transition-all duration-300 group-hover:-translate-y-0.5 group-hover:scale-105 w-14 h-14">
                   <Icon className="w-7 h-7" style={{ color: tech.color }} />
                 </div>
                 <span className="text-[.65rem] font-medium text-muted-foreground group-hover:text-foreground transition-colors duration-300 text-center mt-1.5">

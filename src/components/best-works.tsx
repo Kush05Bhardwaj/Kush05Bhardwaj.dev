@@ -64,7 +64,7 @@ export default function BestWorks() {
 
                 {/* Tech category label */}
                 {projectCategory[project.id] && (
-                  <p className="mt-2 font-mono text-[.62rem] tracking-[.12em] text-cyan-400/80">
+                  <p className="mt-2 font-mono text-[.62rem] tracking-[.12em] text-[#ffd382]/80">
                     {projectCategory[project.id]}
                   </p>
                 )}
@@ -99,7 +99,7 @@ export default function BestWorks() {
                   )}
                   {project.liveUrl && (
                     <Link
-                      className="inline-link inline-flex items-center gap-1.5 text-cyan-300"
+                      className="inline-link inline-flex items-center gap-1.5 text-[#ffd382]"
                       href={project.liveUrl}
                       target="_blank"
                       rel="noreferrer"
@@ -139,7 +139,7 @@ export default function BestWorks() {
               key={project.id}
               className="group rounded-lg border border-border/40 bg-card/50 p-5 hover:border-border/80 transition-colors"
             >
-              <h3 className="text-lg font-semibold text-foreground group-hover:text-cyan-400 transition-colors">
+              <h3 className="text-lg font-semibold text-foreground group-hover:text-[#ffd382] transition-colors">
                 {project.title}
               </h3>
               <p className="mt-2 text-sm text-muted-foreground leading-relaxed">
@@ -158,7 +158,7 @@ export default function BestWorks() {
               <div className="mt-4 flex flex-wrap gap-4 text-sm font-medium">
                 {project.githubUrl && (
                   <Link
-                    className="inline-flex items-center gap-1.5 text-foreground hover:text-cyan-400 transition-colors"
+                    className="inline-flex items-center gap-1.5 text-foreground hover:text-[#ffd382] transition-colors"
                     href={project.githubUrl}
                     target="_blank"
                     rel="noreferrer"
@@ -168,7 +168,7 @@ export default function BestWorks() {
                 )}
                 {project.liveUrl && (
                   <Link
-                    className="inline-flex items-center gap-1.5 text-cyan-300 hover:text-cyan-400 transition-colors"
+                    className="inline-flex items-center gap-1.5 text-[#ffd382] hover:text-[#ffd382] transition-colors"
                     href={project.liveUrl}
                     target="_blank"
                     rel="noreferrer"
